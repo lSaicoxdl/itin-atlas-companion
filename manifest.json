@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "ITIN Atlas Companion",
+  "version": "1.0.0",
+  "description": "Extensión local y 100% offline para ITIN Atlas: automatización local de formularios ITIN en Chase, Bank of America, Capital One, Credit.com y análisis local de Alliant CU sin servidores externos.",
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess",
+    "storage",
+    "tabs",
+    "browsingData",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://*.chase.com/*",
+    "*://*.bankofamerica.com/*",
+    "*://*.capitalone.com/*",
+    "*://*.credit.com/*",
+    "*://*.alliantcreditunion.com/*",
+    "https://open.alliantcreditunion.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ITIN Atlas Companion v1.0.0",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://secure.chase.com/web/oao/application/retail*",
+        "https://secure.chase.com/web/oao/application/card*",
+        "https://secure.chase.com/web/auth/enrollment*"
+      ],
+      "js": [
+        "content-chase-loader.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://itin-atlas.pages.dev/*",
+        "https://*.itin-atlas.pages.dev/*",
+        "http://localhost:*/*",
+        "http://127.0.0.1:*/*"
+      ],
+      "js": [
+        "content-atlas-bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

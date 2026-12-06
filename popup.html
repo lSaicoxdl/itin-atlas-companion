@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITIN Atlas Companion</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">IA</div>
+        <div>
+          <h1 class="brand-title">ITIN Atlas <span id="ext-version" class="version-pill">v1.0.0</span></h1>
+          <p class="brand-subtitle" data-i18n="brandSubtitle">ITIN Atlas · 100% Local &amp; Offline</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="icon-pill" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n-title="openWebTitle" title="Abrir sitio web ITIN Atlas">↗</a>
+        <button id="btn-theme-toggle" class="icon-pill" type="button" data-i18n-title="themeToggleTitle" title="Tema">🌙</button>
+        <button id="btn-lang-toggle" class="icon-pill" type="button" data-i18n-title="langToggleTitle" title="ES / EN">
+          <span class="lang-opt active" data-lang="es">ES</span>/<span class="lang-opt" data-lang="en">EN</span>
+        </button>
+        <span id="status-badge" class="badge badge-auth" data-i18n="statusBadge">100% Offline</span>
+      </div>
+    </header>
+
+    <div id="launch-view" class="card center-box hidden">
+      <div class="spinner"></div>
+      <h3 id="launch-title" class="launch-title" data-i18n="launchTitleDefault">Armando reglas locales…</h3>
+      <p id="launch-desc" class="launch-desc" data-i18n-html="launchDescDefault">Preparando componentes locales…</p>
+      <div class="launch-progress-track">
+        <div id="launch-progress-bar" class="launch-progress-bar"></div>
+      </div>
+    </div>
+
+    <div id="message-bar" class="message-bar hidden"></div>
+
+    <div id="main-view" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="local-banner">
+        <div class="local-banner-title" data-i18n="localBannerTitle">🛡️ Transparencia y Seguridad 100% Local</div>
+        <div class="local-banner-desc" data-i18n="localBannerDesc">Sin servidores remotos, telemetría ni licencias.</div>
+      </div>
+
+      <div id="arm-strip" class="arm-strip">
+        <span id="arm-status-text" data-i18n="armStatusIdle">Estado: En reposo (0 reglas activas)</span>
+        <button id="btn-disarm-rules" class="btn-disarm hidden" type="button" data-i18n="btnDisarmRules">Desactivar reglas</button>
+      </div>
+
+      <div class="action-buttons-group">
+        <button id="btn-start-register" class="btn btn-emerald btn-large" type="button" data-i18n="btnChaseRegister">🚀 Banca en línea Chase (ITIN)</button>
+        <button id="btn-start-pre" class="btn btn-primary-ink btn-large" type="button" data-i18n="btnChasePre">💳 Preaprobación Chase (ITIN · Soft Pull)</button>
+        <button id="btn-start-bofa" class="btn btn-large" type="button" data-i18n="btnBofaPre">🏦 Preaprobación Bank of America (6 tarjetas)</button>
+        <button id="btn-start-credit" class="btn btn-large" type="button" data-i18n="btnCreditSignup">📊 Registro en Credit.com con ITIN</button>
+        <button id="btn-start-c1" class="btn btn-large" type="button" data-i18n="btnC1Address">📮 Dirección forzada Capital One</button>
+        <button id="btn-start-alliant" class="btn btn-large" type="button" data-i18n="btnAlliant">🛡️ Analizador y cancelación Alliant CU</button>
+      </div>
+      <p class="action-hint" data-i18n="actionHint">Todas las acciones abren directamente el portal oficial del banco</p>
+    </div>
+
+    <div id="bofa-view" class="hidden">
+      <div class="bofa-header">
+        <button id="btn-back-bofa" class="btn-back" type="button" data-i18n="btnBack">← Volver</button>
+        <span class="bofa-header-title" data-i18n="bofaHeaderTitle">Bank of America · Preaprobación</span>
+      </div>
+      <div class="bofa-intro-tip" data-i18n="bofaIntroTip">Selecciona una tarjeta:</div>
+      <div id="bofa-cards-list" class="bofa-cards-list"></div>
+    </div>
+
+    <div id="c1-view" class="hidden">
+      <div class="bofa-header">
+        <button id="btn-back-c1" class="btn-back" type="button" data-i18n="btnBack">← Volver</button>
+        <span class="bofa-header-title" data-i18n="c1HeaderTitle">Capital One · Dirección USPS</span>
+      </div>
+      <div class="bofa-intro-tip" data-i18n="c1IntroTip">Guarda aquí tu dirección USPS estándar.</div>
+      <div id="c1-saved-tip" class="saved-tip hidden"></div>
+      <div class="form-section">
+        <div>
+          <label class="form-label" for="c1-line1" data-i18n-html="c1LabelLine1">Calle *</label>
+          <input id="c1-line1" class="form-input" type="text" placeholder="123 Main St" maxlength="40" />
+        </div>
+        <div>
+          <label class="form-label" for="c1-line2" data-i18n="c1LabelLine2">Depto. / Suite</label>
+          <input id="c1-line2" class="form-input" type="text" data-i18n-placeholder="c1PlaceholderLine2" placeholder="Apt 4B" />
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="form-label" for="c1-city" data-i18n-html="c1LabelCity">Ciudad *</label>
+            <input id="c1-city" class="form-input" type="text" placeholder="Miami" />
+          </div>
+          <div>
+            <label class="form-label" for="c1-state" data-i18n-html="c1LabelState">Estado *</label>
+            <input id="c1-state" class="form-input" type="text" maxlength="2" placeholder="FL" />
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="c1-zip" data-i18n-html="c1LabelZip">ZIP *</label>
+          <input id="c1-zip" class="form-input" type="text" maxlength="5" placeholder="33101" />
+        </div>
+        <label class="checkbox-row">
+          <input id="c1-same-mailing" type="checkbox" checked />
+          <span data-i18n="c1SameMailing">Usar también como dirección postal</span>
+        </label>
+        <ul class="rule-list">
+          <li data-i18n="c1Rule1"></li>
+          <li data-i18n="c1Rule2"></li>
+          <li data-i18n="c1Rule3"></li>
+        </ul>
+        <div class="form-row">
+          <button id="btn-c1-personal" class="btn btn-primary-ink" type="button" data-i18n="c1BtnPersonal">Personal</button>
+          <button id="btn-c1-business" class="btn btn-cobalt" type="button" data-i18n="c1BtnBusiness">Comercial</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="alliant-view" class="hidden">
+      <div class="bofa-header">
+        <button id="btn-back-alliant" class="btn-back" type="button" data-i18n="btnBack">← Volver</button>
+        <span class="bofa-header-title" data-i18n="alliantHeaderTitle">Alliant CU · Análisis Local</span>
+      </div>
+      <div class="bofa-intro-tip" data-i18n="alliantIntroTip">Inspección local en tu pestaña oficial.</div>
+      <div class="step-card">
+        <div class="step-title"><span data-i18n="alliantQuotaLabel">Ejecución local</span><span class="badge badge-auth" data-i18n="alliantQuotaBadge">Local</span></div>
+        <p class="step-desc" data-i18n="alliantQuotaSubtext"></p>
+      </div>
+      <div class="step-card">
+        <div class="step-title" data-i18n="alliantStep1Title">1. Iniciar sesión</div>
+        <p class="step-desc" data-i18n="alliantStep1Desc"></p>
+        <button id="btn-alliant-login" class="btn" type="button" data-i18n="alliantBtnLogin">Abrir portal</button>
+      </div>
+      <div class="step-card">
+        <div class="step-title"><span data-i18n="alliantStep2Title">2. Sesión</span><span id="alliant-cookie-status" class="status-pill status-gray">Sin verificar</span></div>
+        <p class="step-desc" data-i18n="alliantStep2Desc"></p>
+        <button id="btn-alliant-upload-cookie" class="btn" type="button" data-i18n="alliantBtnCheckLogin">Verificar sesión</button>
+      </div>
+      <div class="step-card">
+        <div class="step-title" data-i18n="alliantStep3Title">3. Analizar</div>
+        <p class="step-desc" data-i18n="alliantStep3Desc"></p>
+        <button id="btn-alliant-analyze" class="btn btn-primary-ink" type="button" data-i18n="alliantBtnAnalyze">Analizar</button>
+      </div>
+      <div id="alliant-result-box" class="card hidden" style="padding:11px;display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong data-i18n="alliantResultTitle">Resultado</strong><span id="alliant-status-badge" class="badge">-</span></div>
+        <div style="font-size:11.5px;"><strong data-i18n="alliantLabelAppId">ID:</strong> <span id="alliant-app-id">-</span></div>
+        <div style="font-size:11.5px;"><strong data-i18n="alliantLabelProduct">Producto:</strong> <span id="alliant-app-product">-</span></div>
+        <div style="font-size:11.5px;"><strong data-i18n="alliantLabelTime">Fecha:</strong> <span id="alliant-app-time">-</span></div>
+        <div style="font-size:11.5px;"><strong data-i18n="alliantLabelCanceled">Estado:</strong> <span id="alliant-app-canceled">-</span></div>
+        <div style="font-size:11.5px;"><strong data-i18n="alliantLabelTags">Etiquetas:</strong><div id="alliant-tags-box"></div></div>
+        <div style="font-size:11.5px;"><strong data-i18n="alliantLabelAdvice">Diagnóstico:</strong><div id="alliant-advice-box"></div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-title" data-i18n="alliantStep4Title">4. Cancelar solicitud</div>
+        <p class="step-desc" data-i18n="alliantStep4Desc"></p>
+        <button id="btn-alliant-cancel" class="btn btn-danger" type="button" data-i18n="alliantBtnCancel">Cancelar solicitud</button>
+        <div id="alliant-cancel-status" class="alliant-cancel-status hidden"></div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-links">
+        <a class="footer-btn" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n="btnOpenAtlasWeb">🌐 Abrir ITIN Atlas</a>
+        <button id="btn-open-privacy" class="footer-btn" type="button" data-i18n="btnOpenPrivacy">🔒 Avisos y Seguridad</button>
+      </div>
+      <div class="footer-meta" data-i18n-html="footerMode">Modo: <code>Offline · Sin Telemetría</code></div>
+    </footer>
+  </div>
+
+  <!-- Chase Method Modal -->
+  <div id="chase-reg-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="chase-reg-header" class="modal-header">
+        <span id="chase-reg-modal-title">Elegir flujo Chase</span>
+        <button id="btn-close-chase-reg" class="modal-close" type="button">✕</button>
+      </div>
+      <div id="chase-reg-step-select" class="modal-body">
+        <div class="bofa-intro-tip" data-i18n-html="chaseRemindBox"></div>
+        <button id="btn-chase-empty" class="method-card" type="button">
+          <div style="display:flex;justify-content:space-between;width:100%;"><strong data-i18n="chaseEmptyTitle">Sin tarjeta</strong><span class="badge badge-auth" data-i18n="chaseEmptyTag">0 HP</span></div>
+          <span style="font-size:11.5px;color:var(--ink-2);" data-i18n="chaseEmptyDesc"></span>
+        </button>
+        <button id="btn-chase-carded" class="method-card" type="button">
+          <div style="display:flex;justify-content:space-between;width:100%;"><strong data-i18n="chaseCardedTitle">Con tarjeta</strong><span class="badge badge-checking" data-i18n="chaseCardedTag">Precaución</span></div>
+          <span style="font-size:11.5px;color:var(--ink-2);" data-i18n="chaseCardedDesc"></span>
+        </button>
+      </div>
+      <div id="chase-reg-step-carded-alert" class="modal-body hidden">
+        <strong style="color:var(--danger);" data-i18n="chaseCardedAlertTitle">Advertencia</strong>
+        <ul class="alert-list" data-i18n-html="chaseCardedAlertList"></ul>
+        <div style="font-size:10.5px;color:var(--ink-3);" data-i18n="chaseUrlPreviewLabel"></div>
+        <button id="btn-chase-carded-confirm" class="btn btn-danger" type="button" data-i18n="btnChaseCardedConfirm">Continuar</button>
+        <button id="btn-chase-carded-back" class="btn" type="button" data-i18n="btnChaseCardedBack">Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy & Warnings Modal -->
+  <div id="privacy-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span data-i18n="privacyModalTitle">Seguridad y Advertencias</span>
+        <button id="btn-close-privacy" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <strong data-i18n="privacySec1Title"></strong>
+        <p data-i18n="privacySec1Intro"></p>
+        <ul class="alert-list" data-i18n-html="privacySec1List"></ul>
+        <strong data-i18n="privacySec2Title" style="margin-top:6px;"></strong>
+        <ul class="alert-list" data-i18n-html="privacySec2List"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
