@@ -104,35 +104,35 @@
 
   const BADGE_TEXTS = {
     es: {
-      bofaTitle: "Hook de preaprobación BOA activo",
-      bofaHint: "Validación de ITIN interceptada. Completa el proceso en menos de 5 minutos.",
-      chaseCardTitle: "Hook de preaprobación Chase activo",
-      chaseCardHint: "Validación de ITIN interceptada. Completa el proceso en menos de 5 minutos.",
-      chaseEmptyTitle: "Hook de banca Chase sin tarjeta activo",
-      chaseEmptyHint: "Asistente activo. Completa el proceso en menos de 5 minutos.",
+      bofaTitle: "🟢 Helper BofA ITIN activo (5 min)",
+      bofaHint: "La página sigue diciendo SSN: escribe tu ITIN de 9 dígitos (9XX…) directo en el campo SSN. El bloqueo de 9XX ya está desactivado.",
+      chaseCardTitle: "🟢 Helper Preaprobación Chase ITIN (5 min)",
+      chaseCardHint: "El campo sigue diciendo SSN: escribe tu ITIN de 9 dígitos en SSN y envía. Se reescribe SSN → ITIN en segundo plano.",
+      chaseEmptyTitle: "🟢 Helper Perfil Online Chase ITIN (5 min)",
+      chaseEmptyHint: "No cambia la pantalla (sigue diciendo SSN): escribe tu ITIN de 9 dígitos en el campo SSN y envía. Se reescribe SSN → ITIN automáticamente.",
       enrollTitle: "🟢 MITM de banca Chase con tarjeta activo",
       enrollCloseTitle: "Minimizar/restaurar aviso",
       enrollExpand: "Ver",
       enrollBody:
         "<div>• Solo para usuarios que <strong>ya tienen tarjeta Chase</strong></div>" +
-        "<div>• En el campo SSN ingresa tu <strong>ITIN de 9 dígitos</strong></div>" +
+        "<div>• La página sigue diciendo SSN: ingresa tu <strong>ITIN de 9 dígitos</strong> en el campo SSN</div>" +
         "<div>• Al enviar <code>form/list</code> cambia <code>ssn → tin</code> (válido 5 min)</div>",
       enrollListening: "⏳ Escuchando .../enrollment/form/list",
       enrollIntercepted: "✅ form/list interceptado: se reemplazó ssn por tin con éxito."
     },
     en: {
-      bofaTitle: "BOA Pre-Approval Hook Active",
-      bofaHint: "ITIN validation hooked. Complete within 5 minutes.",
-      chaseCardTitle: "Chase Pre-Approval Hook Active",
-      chaseCardHint: "ITIN validation hooked. Complete within 5 minutes.",
-      chaseEmptyTitle: "Chase Cardless Banking Hook Active",
-      chaseEmptyHint: "Helper active. Complete within 5 minutes.",
+      bofaTitle: "🟢 BofA ITIN Helper Active (5 min)",
+      bofaHint: "The page still says SSN: type your 9-digit ITIN (9XX…) directly into the SSN field. The 9XX frontend block is bypassed.",
+      chaseCardTitle: "🟢 Chase Pre-Approval ITIN Helper (5 min)",
+      chaseCardHint: "The field still says SSN: type your 9-digit ITIN in the SSN box and submit. Rewrites SSN → ITIN automatically under the hood.",
+      chaseEmptyTitle: "🟢 Chase Cardless Profile ITIN Helper (5 min)",
+      chaseEmptyHint: "Nothing changes visually (still says SSN): type your 9-digit ITIN in the SSN box and submit. Rewrites SSN → ITIN in the background.",
       enrollTitle: "🟢 Chase Carded Banking MITM Active",
       enrollCloseTitle: "Minimize/restore notice",
       enrollExpand: "Show",
       enrollBody:
         "<div>• Only for users who <strong>already hold a Chase card</strong></div>" +
-        "<div>• Enter your <strong>9-digit ITIN</strong> in the SSN field</div>" +
+        "<div>• The page still says SSN: enter your <strong>9-digit ITIN</strong> in the SSN field</div>" +
         "<div>• Rewrites <code>ssn → tin</code> on <code>form/list</code> (valid 5 min)</div>",
       enrollListening: "⏳ Listening for .../enrollment/form/list",
       enrollIntercepted: "✅ Intercepted form/list: replaced ssn with tin!"

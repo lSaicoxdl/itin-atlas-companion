@@ -252,3 +252,44 @@ code {
 }
 .method-card:hover { border-color: var(--emerald); }
 .alert-list { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--ink-2); }
+
+/* Update Banner & Detailed Guide */
+.update-banner {
+  padding: 9px 11px; border-radius: 10px;
+  background: var(--emerald-soft); border: 1px solid var(--emerald);
+  display: flex; flex-direction: column; gap: 5px; font-size: 11.5px;
+}
+.update-banner__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.update-dl-btn {
+  display: inline-block; padding: 4px 9px; border-radius: 7px;
+  background: var(--emerald); color: #fff; font-weight: 800; font-size: 11px;
+  text-decoration: none;
+}
+.update-banner__notes { color: var(--ink); line-height: 1.4; }
+.update-banner__how { color: var(--ink-2); font-size: 10.5px; }
+.how-note-box {
+  padding: 8px 10px; border-radius: 9px;
+  background: var(--amber-soft); border: 1px solid var(--amber-bd);
+  font-size: 11.5px; color: var(--ink); line-height: 1.45;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.btn-guide-link {
+  align-self: flex-start; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-strong); background: var(--surface);
+  color: var(--ink); font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.btn-guide-link:hover { border-color: var(--emerald); }
+.guide-callout {
+  padding: 8px 10px; border-radius: 8px;
+  background: var(--emerald-soft); border: 1px solid var(--emerald);
+  font-size: 11.5px; line-height: 1.45; color: var(--ink);
+}
+.guide-item {
+  padding: 8px 10px; border-radius: 8px;
+  background: var(--surface-alt); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.guide-item strong { font-size: 12px; color: var(--ink); }
+.guide-item p { margin: 0; font-size: 11.5px; color: var(--ink-2); line-height: 1.45; }

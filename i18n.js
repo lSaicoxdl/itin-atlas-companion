@@ -192,7 +192,30 @@ export const TRANSLATIONS = {
     errRulesLoadFailed: "Error al cargar reglas locales",
     errCannotStart: "No se pudo iniciar: ",
     errStartFailed: "Error al iniciar: ",
-    errUnknown: "Error desconocido"
+    errUnknown: "Error desconocido",
+
+    quickHowNote: "💡 <strong>Importante:</strong> la página del banco <u>no cambia visualmente</u> y el campo seguirá diciendo <strong>SSN</strong>. Escribe tu <strong>ITIN de 9 dígitos</strong> ahí y verifica el aviso verde arriba a la derecha (5 min).",
+    btnOpenGuide: "📖 Ver guía detallada de cada botón →",
+    btnCheckUpdate: "🔄 Actualizaciones",
+    btnDownloadUpdate: "⬇ Descargar última (.zip)",
+    updateAvailableTitle: "⬆️ Nueva versión disponible: v",
+    updateHowTo: "Descomprime reemplazando tu carpeta actual y pulsa ↻ Recargar en chrome://extensions.",
+    updateUpToDate: "✅ Ya tienes la última versión instalada (v",
+    updateCheckError: "No se pudo consultar actualizaciones ahora. Intenta de nuevo.",
+    guideModalTitle: "📖 Guía detallada: qué hace cada botón",
+    guideTopRule: "<strong>⚡ Regla de oro (por qué la página se ve igual):</strong> esta extensión trabaja <em>en segundo plano</em>. <strong>Siempre abre el banco desde este popup</strong> (no manualmente), busca el <strong>badge verde oscuro arriba a la derecha</strong> (dura 5 min) y escribe tu <strong>ITIN de 9 dígitos directo en el campo SSN</strong>.",
+    guide1Title: "1. 🚀 Banca en línea Chase (ITIN)",
+    guide1Body: "<strong>No abre cuenta checking online con ITIN</strong> (las checking Chase con ITIN son en sucursal). Sirve para crear tu acceso/perfil online en 2 casos: <strong>(a) Sin tarjeta (Cardless)</strong> para crear perfil previo, o <strong>(b) Con tarjeta aprobada (Carded)</strong> para registrar tu usuario online cuando Chase bloquea ITIN. Escribe tu ITIN de 9 dígitos en el campo SSN; la extensión reescribe <code>SSN → ITIN</code> o <code>ssn → tin</code> al enviar.",
+    guide2Title: "2. 💳 Preaprobación Chase (Soft Pull)",
+    guide2Body: "Abre el portal oficial de preaprobación de tarjetas Chase. El campo seguirá diciendo <strong>SSN</strong>: ingresa tu <strong>ITIN de 9 dígitos</strong> y envía; la extensión adapta la petición a ITIN en segundo plano.",
+    guide3Title: "3. 🏦 Preaprobación Bank of America (6 tarjetas)",
+    guide3Body: "Elige una de las 6 tarjetas BofA. Normalmente BofA bloquea al instante cualquier número que empieza por <code>9</code> en el campo SSN. Con el helper activo, ese bloqueo visual se salta para que tu ITIN real pase al Soft Pull.",
+    guide4Title: "4. 📊 Registro en Credit.com con ITIN",
+    guide4Body: "Adapta el formulario de registro en <code>app.credit.com/sign-up</code> para aceptar ITIN (<code>9XX</code>) en el campo SSN.",
+    guide5Title: "5. 📮 Dirección forzada Capital One",
+    guide5Body: "Primero guarda aquí tu dirección residencial USPS exacta y luego abre Capital One (Personal o Business) desde el botón: evita que el validador de Capital One modifique o rechace tu dirección.",
+    guide6Title: "6. 🛡️ Analizador y cancelación Alliant CU",
+    guide6Body: "Lee localmente el estado de tu solicitud abierta en Alliant Credit Union (motivos de revisión/rechazo) y te permite cancelarla directo desde tu navegador sin servidores externos."
   },
 
   en: {
@@ -381,7 +404,30 @@ export const TRANSLATIONS = {
     errRulesLoadFailed: "Failed to load local rules",
     errCannotStart: "Unable to start: ",
     errStartFailed: "Launch failed: ",
-    errUnknown: "Unknown error"
+    errUnknown: "Unknown error",
+
+    quickHowNote: "💡 <strong>Important:</strong> the bank's page <u>won't look different</u> and the box will still say <strong>SSN</strong>. Type your <strong>9-digit ITIN</strong> into the SSN field and check for the green top-right badge (active 5 min).",
+    btnOpenGuide: "📖 Read step-by-step guide for every button →",
+    btnCheckUpdate: "🔄 Check Updates",
+    btnDownloadUpdate: "⬇ Download Latest (.zip)",
+    updateAvailableTitle: "⬆️ New version available: v",
+    updateHowTo: "Unzip replacing your existing folder and click ↻ Reload in chrome://extensions.",
+    updateUpToDate: "✅ You're already on the latest version (v",
+    updateCheckError: "Could not check for updates right now. Please try again.",
+    guideModalTitle: "📖 Detailed Guide: What Each Button Does",
+    guideTopRule: "<strong>⚡ Golden Rule (why the page looks unchanged):</strong> this extension works <em>under the hood</em>. <strong>Always launch the bank from this popup</strong> (not manually), look for the <strong>dark green badge in the top-right corner</strong> (active 5 min), and type your <strong>9-digit ITIN directly into the SSN field</strong>.",
+    guide1Title: "1. 🚀 Chase Online Banking (ITIN)",
+    guide1Body: "<strong>Does NOT open a Chase checking account online with an ITIN</strong> (checking requires a branch visit). It covers two online-banking login flows: <strong>(a) Cardless</strong> to create a profile with no prior Chase relationship, or <strong>(b) Carded Enrollment</strong> after you're approved for a Chase card (where standard enrollment blocks ITINs). Type your 9-digit ITIN in the SSN box; it rewrites <code>SSN → ITIN</code> or <code>ssn → tin</code> on submit.",
+    guide2Title: "2. 💳 Chase Pre-Approval (Soft Pull)",
+    guide2Body: "Opens Chase's official card pre-approval portal. The form still says <strong>SSN</strong>—enter your <strong>9-digit ITIN</strong> and submit; the helper rewrites <code>SSN → ITIN</code> in the background.",
+    guide3Title: "3. 🏦 Bank of America Pre-Qualification (6 cards)",
+    guide3Body: "Pick one of the 6 BofA cards. Normally BofA's frontend immediately rejects any number starting with <code>9</code> in the SSN box. With the helper active, that frontend block is bypassed so your real ITIN goes through for soft-pull pre-qual.",
+    guide4Title: "4. 📊 Credit.com ITIN Sign-Up",
+    guide4Body: "Adapts the sign-up form on <code>app.credit.com/sign-up</code> so ITINs starting with <code>9XX</code> are accepted in the SSN box.",
+    guide5Title: "5. 📮 Capital One Forced USPS Address",
+    guide5Body: "Save your exact residential USPS address here first, then launch Capital One (Personal or Business) so their address validator doesn't alter or reject your address.",
+    guide6Title: "6. 🛡️ Alliant CU Local Analyzer & Cancellation",
+    guide6Body: "Inspects your open Alliant Credit Union application locally in your browser (status/denial reasons) and lets you cancel it cleanly with zero external servers."
   }
 };
 

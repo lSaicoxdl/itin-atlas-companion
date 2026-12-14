@@ -68,6 +68,20 @@ const privacyModal = document.getElementById("privacy-modal");
 const btnOpenPrivacy = document.getElementById("btn-open-privacy");
 const btnClosePrivacy = document.getElementById("btn-close-privacy");
 
+const guideModal = document.getElementById("guide-modal");
+const btnOpenGuide = document.getElementById("btn-open-guide");
+const btnCloseGuide = document.getElementById("btn-close-guide");
+
+const btnCheckUpdate = document.getElementById("btn-check-update");
+const updateBanner = document.getElementById("update-banner");
+const updateBannerTitle = document.getElementById("update-banner-title");
+const updateBannerNotes = document.getElementById("update-banner-notes");
+const updateBannerLink = document.getElementById("update-banner-link");
+
+const UPDATE_MANIFEST_URL = "https://itin-atlas.pages.dev/downloads/companion-latest.json";
+const UPDATE_CACHE_KEY = "atlasUpdateCheckCache";
+let cachedUpdateInfo = null;
+
 let currentLang = "es";
 let currentTheme = "light";
 let currentAlliantApplicationId = "";
@@ -106,6 +120,7 @@ function applyLanguage(lang) {
     const key = el.getAttribute("data-i18n");
     if (key) el.textContent = tr(key);
   });
+  if (cachedUpdateInfo) renderUpdateBanner(cachedUpdateInfo);
 
   document.querySelectorAll("[data-i18n-html]").forEach((el) => {
     const key = el.getAttribute("data-i18n-html");
@@ -605,14 +620,86 @@ btnOpenPrivacy?.addEventListener("click", () => privacyModal?.classList.remove("
 btnClosePrivacy?.addEventListener("click", () => privacyModal?.classList.add("hidden"));
 privacyModal?.addEventListener("click", (e) => { if (e.target === privacyModal) privacyModal.classList.add("hidden"); });
 
+btnOpenGuide?.addEventListener("click", () => { guideModal?.classList.remove("hidden"); });
+btnCloseGuide?.addEventListener("click", () => { guideModal?.classList.add("hidden"); });
+guideModal?.addEventListener("click", (e) => { if (e.target === guideModal) guideModal.classList.add("hidden"); });
+
+function compareSemver(a, b) {
+  const pa = String(a || "0").split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || "0").split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i += 1) {
+    const da = pa[i] || 0;
+    const db = pb[i] || 0;
+    if (da > db) return 1;
+    if (da < db) return -1;
+  }
+  return 0;
+}
+
+function renderUpdateBanner(info) {
+  if (!updateBanner || !info || !info.version) return;
+  const curVer = (chrome?.runtime?.getManifest && chrome.runtime.getManifest().version) || "1.1.0";
+  if (compareSemver(info.version, curVer) > 0) {
+    if (updateBannerTitle) updateBannerTitle.textContent = `${tr("updateAvailableTitle")}${info.version}`;
+    if (updateBannerNotes) {
+      updateBannerNotes.textContent = currentLang === "en" ? (info.notes_en || info.notes_es || "") : (info.notes_es || info.notes_en || "");
+    }
+    if (updateBannerLink && info.download_url && String(info.download_url).startsWith("https://")) {
+      updateBannerLink.href = info.download_url;
+    }
+    updateBanner.classList.remove("hidden");
+  } else {
+    updateBanner.classList.add("hidden");
+  }
+}
+
+async function checkForExtensionUpdate(manual = false) {
+  const curVer = (chrome?.runtime?.getManifest && chrome.runtime.getManifest().version) || "1.1.0";
+  if (!manual) {
+    try {
+      const st = await chrome.storage.local.get([UPDATE_CACHE_KEY]);
+      const c = st && st[UPDATE_CACHE_KEY];
+      if (c && c.info && Date.now() - Number(c.checkedAt || 0) < 6 * 3600 * 1000) {
+        cachedUpdateInfo = c.info;
+        renderUpdateBanner(cachedUpdateInfo);
+        return;
+      }
+    } catch (_) {}
+  }
+  if (manual && btnCheckUpdate) btnCheckUpdate.disabled = true;
+  try {
+    const res = await fetch(`${UPDATE_MANIFEST_URL}?v=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const info = await res.json();
+    if (!info || !info.version) throw new Error("invalid_manifest");
+    cachedUpdateInfo = info;
+    await chrome.storage.local.set({ [UPDATE_CACHE_KEY]: { checkedAt: Date.now(), info } }).catch(() => {});
+    renderUpdateBanner(info);
+    if (manual) {
+      if (compareSemver(info.version, curVer) > 0) {
+        showMessage(`${tr("updateAvailableTitle")}${info.version}`, "success");
+      } else {
+        showMessage(`${tr("updateUpToDate")}${curVer})`, "success");
+      }
+    }
+  } catch (_) {
+    if (manual) showMessage(tr("updateCheckError"), "error");
+  } finally {
+    if (manual && btnCheckUpdate) btnCheckUpdate.disabled = false;
+  }
+}
+
+btnCheckUpdate?.addEventListener("click", () => { checkForExtensionUpdate(true); });
+
 async function bootstrap() {
   if (extVersionEl && chrome?.runtime?.getManifest) {
-    extVersionEl.textContent = `v${chrome.runtime.getManifest().version || "1.0.0"}`;
+    extVersionEl.textContent = `v${chrome.runtime.getManifest().version || "1.1.0"}`;
   }
   const stored = await chrome.storage.local.get([LANG_STORAGE_KEY, THEME_STORAGE_KEY]).catch(() => ({}));
   applyTheme(stored[THEME_STORAGE_KEY] || "light");
   applyLanguage(stored[LANG_STORAGE_KEY] || "es");
   await refreshArmStatus();
+  checkForExtensionUpdate(false);
 }
 
 bootstrap();

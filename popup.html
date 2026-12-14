@@ -12,7 +12,7 @@
       <div class="brand">
         <div class="brand-logo">IA</div>
         <div>
-          <h1 class="brand-title">ITIN Atlas <span id="ext-version" class="version-pill">v1.0.0</span></h1>
+          <h1 class="brand-title">ITIN Atlas <span id="ext-version" class="version-pill">v1.1.0</span></h1>
           <p class="brand-subtitle" data-i18n="brandSubtitle">ITIN Atlas · 100% Local &amp; Offline</p>
         </div>
       </div>
@@ -36,11 +36,24 @@
     </div>
 
     <div id="message-bar" class="message-bar hidden"></div>
+    <div id="update-banner" class="update-banner hidden">
+      <div class="update-banner__head">
+        <strong id="update-banner-title">⬆️ Nueva versión disponible</strong>
+        <a id="update-banner-link" class="update-dl-btn" href="https://itin-atlas.pages.dev/downloads/itin-atlas-companion-latest.zip" target="_blank" rel="noopener noreferrer" data-i18n="btnDownloadUpdate">⬇ Descargar (.zip)</a>
+      </div>
+      <div id="update-banner-notes" class="update-banner__notes"></div>
+      <div class="update-banner__how" data-i18n="updateHowTo">Reemplaza los archivos en tu carpeta y pulsa ↻ Recargar en chrome://extensions.</div>
+    </div>
 
     <div id="main-view" style="display:flex;flex-direction:column;gap:10px;">
       <div class="local-banner">
         <div class="local-banner-title" data-i18n="localBannerTitle">🛡️ Transparencia y Seguridad 100% Local</div>
         <div class="local-banner-desc" data-i18n="localBannerDesc">Sin servidores remotos, telemetría ni licencias.</div>
+      </div>
+
+      <div class="how-note-box">
+        <div data-i18n-html="quickHowNote">💡 <strong>Importante:</strong> la página del banco <u>no cambia visualmente</u> y el campo seguirá diciendo <strong>SSN</strong>. Escribe tu <strong>ITIN de 9 dígitos</strong> ahí y verifica el aviso verde arriba a la derecha (5 min).</div>
+        <button id="btn-open-guide" class="btn-guide-link" type="button" data-i18n="btnOpenGuide">📖 Ver guía detallada de cada botón →</button>
       </div>
 
       <div id="arm-strip" class="arm-strip">
@@ -158,8 +171,9 @@
 
     <footer class="footer">
       <div class="footer-links">
-        <a class="footer-btn" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n="btnOpenAtlasWeb">🌐 Abrir ITIN Atlas</a>
-        <button id="btn-open-privacy" class="footer-btn" type="button" data-i18n="btnOpenPrivacy">🔒 Avisos y Seguridad</button>
+        <a class="footer-btn" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n="btnOpenAtlasWeb">🌐 ITIN Atlas</a>
+        <button id="btn-check-update" class="footer-btn" type="button" data-i18n="btnCheckUpdate">🔄 Actualizaciones</button>
+        <button id="btn-open-privacy" class="footer-btn" type="button" data-i18n="btnOpenPrivacy">🔒 Seguridad</button>
       </div>
       <div class="footer-meta" data-i18n-html="footerMode">Modo: <code>Offline · Sin Telemetría</code></div>
     </footer>
@@ -189,6 +203,43 @@
         <div style="font-size:10.5px;color:var(--ink-3);" data-i18n="chaseUrlPreviewLabel"></div>
         <button id="btn-chase-carded-confirm" class="btn btn-danger" type="button" data-i18n="btnChaseCardedConfirm">Continuar</button>
         <button id="btn-chase-carded-back" class="btn" type="button" data-i18n="btnChaseCardedBack">Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Usage Guide Modal -->
+  <div id="guide-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span data-i18n="guideModalTitle">📖 Guía detallada: qué hace cada botón</span>
+        <button id="btn-close-guide" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-callout" data-i18n-html="guideTopRule"></div>
+        <div class="guide-item">
+          <strong data-i18n="guide1Title"></strong>
+          <p data-i18n-html="guide1Body"></p>
+        </div>
+        <div class="guide-item">
+          <strong data-i18n="guide2Title"></strong>
+          <p data-i18n-html="guide2Body"></p>
+        </div>
+        <div class="guide-item">
+          <strong data-i18n="guide3Title"></strong>
+          <p data-i18n-html="guide3Body"></p>
+        </div>
+        <div class="guide-item">
+          <strong data-i18n="guide4Title"></strong>
+          <p data-i18n-html="guide4Body"></p>
+        </div>
+        <div class="guide-item">
+          <strong data-i18n="guide5Title"></strong>
+          <p data-i18n-html="guide5Body"></p>
+        </div>
+        <div class="guide-item">
+          <strong data-i18n="guide6Title"></strong>
+          <p data-i18n-html="guide6Body"></p>
+        </div>
       </div>
     </div>
   </div>
