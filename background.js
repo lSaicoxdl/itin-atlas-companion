@@ -164,15 +164,62 @@ async function disableSiteRules() {
   armedTabs.clear();
 }
 
+const DIAG_LOGS_KEY = "atlasDiagLogs";
+const MAX_DIAG_LOGS = 80;
+
+function sanitizeLogDetail(raw) {
+  let s = String(raw == null ? "" : raw);
+  // Privacy sanitizer: never persist TINs/SSNs, card numbers, emails, or bearer tokens
+  s = s.replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[REDACTED-TIN]");
+  s = s.replace(/\b\d{13,19}\b/g, "[REDACTED-CARD]");
+  s = s.replace(/\b9\d{8}\b/g, "[REDACTED-TIN]");
+  s = s.replace(/\b\d{9}\b/g, "[REDACTED-9D]");
+  s = s.replace(/(Bearer\s+)[A-Za-z0-9._-]+/gi, "$1[REDACTED]");
+  s = s.replace(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g, "[REDACTED-EMAIL]");
+  return s.slice(0, 260);
+}
+
+async function appendDiagLog(level, src, event, detail = "") {
+  try {
+    const entry = {
+      ts: new Date().toISOString(),
+      level: level === "error" || level === "warn" ? level : "info",
+      src: String(src || "bg").slice(0, 24),
+      event: String(event || "EVENT").slice(0, 48),
+      detail: sanitizeLogDetail(detail)
+    };
+    const st = await chrome.storage.local.get([DIAG_LOGS_KEY]);
+    const list = Array.isArray(st[DIAG_LOGS_KEY]) ? st[DIAG_LOGS_KEY] : [];
+    list.push(entry);
+    const trimmed = list.length > MAX_DIAG_LOGS ? list.slice(list.length - MAX_DIAG_LOGS) : list;
+    await chrome.storage.local.set({ [DIAG_LOGS_KEY]: trimmed });
+  } catch (_) {}
+}
+
 async function openFeature(feature, url) {
-  await enableSiteRules();
-  if (feature === "chaseopen" || feature === "chaseenroll" || feature === "chasepre") {
-    await clearChaseCache();
+  await appendDiagLog("info", "bg", "OPEN_FEATURE_START", `feature=${feature}`);
+  try {
+    await enableSiteRules();
+    if (feature === "chaseopen" || feature === "chaseenroll" || feature === "chasepre") {
+      await clearChaseCache();
+    }
+    await armHook(feature);
+    const tab = await chrome.tabs.create({ url, active: true });
+    if (tab && tab.id) armedTabs.add(tab.id);
+    const scripts = await chrome.scripting.getRegisteredContentScripts().catch(() => []);
+    const rules = await chrome.declarativeNetRequest.getDynamicRules().catch(() => []);
+    await appendDiagLog(
+      "info",
+      "bg",
+      "OPEN_FEATURE_OK",
+      `feature=${feature} scripts=${scripts.length} dnrRules=${rules.length}`
+    );
+    return { ok: true };
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    await appendDiagLog("error", "bg", "OPEN_FEATURE_ERROR", `feature=${feature} err=${msg}`);
+    return { ok: false, error: msg };
   }
-  await armHook(feature);
-  const tab = await chrome.tabs.create({ url, active: true });
-  if (tab && tab.id) armedTabs.add(tab.id);
-  return { ok: true };
 }
 
 let hookTimer = null;
@@ -202,6 +249,7 @@ async function armHook(feature) {
   await registerHook(feature);
   if (hookTimer) clearTimeout(hookTimer);
   hookTimer = setTimeout(() => {
+    appendDiagLog("info", "bg", "HOOK_TTL_EXPIRED", `feature=${feature}`).catch(() => {});
     disarmHook().catch(() => {});
   }, HOOK_TTL_MS);
   return session;
@@ -329,7 +377,9 @@ const KEEP_LOCAL_KEYS = new Set([
   "alliantLastAppId",
   "alliantAccountKey",
   "itinLang",
-  "atlasTheme"
+  "atlasTheme",
+  "atlasDiagLogs",
+  "atlasUpdateCheckCache"
 ]);
 
 async function getStoredLang() {
@@ -341,8 +391,9 @@ async function getStoredLang() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
   disarmHook().catch(() => {});
+  appendDiagLog("info", "bg", "EXT_INSTALLED", `reason=${details && details.reason ? details.reason : "unknown"} ver=${chrome.runtime.getManifest().version}`).catch(() => {});
   chrome.storage.local.get(null, (all) => {
     const staleKeys = Object.keys(all || {}).filter((key) => !KEEP_LOCAL_KEYS.has(key));
     if (staleKeys.length) {
@@ -356,9 +407,51 @@ clearStaleRedirects().catch(() => {});
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || !message.type) return false;
 
+  if (message.type === "APPEND_DIAG_LOG") {
+    (async () => {
+      await appendDiagLog(message.level, message.src, message.event, message.detail);
+      sendResponse({ ok: true });
+    })();
+    return true;
+  }
+
+  if (message.type === "GET_DIAG_LOGS") {
+    (async () => {
+      const [st, session, scripts, rules] = await Promise.all([
+        chrome.storage.local.get([DIAG_LOGS_KEY]).catch(() => ({})),
+        currentHookSession().catch(() => null),
+        chrome.scripting.getRegisteredContentScripts().catch(() => []),
+        chrome.declarativeNetRequest.getDynamicRules().catch(() => [])
+      ]);
+      const ttlSec = session && session.expiresAt ? Math.max(0, Math.round((session.expiresAt - Date.now()) / 1000)) : 0;
+      sendResponse({
+        ok: true,
+        logs: Array.isArray(st[DIAG_LOGS_KEY]) ? st[DIAG_LOGS_KEY] : [],
+        meta: {
+          version: chrome.runtime.getManifest().version,
+          armed: Boolean(session),
+          feature: session ? session.feature : "",
+          ttlSec,
+          scriptsCount: scripts.length,
+          dnrRulesCount: rules.length
+        }
+      });
+    })();
+    return true;
+  }
+
+  if (message.type === "CLEAR_DIAG_LOGS") {
+    (async () => {
+      await chrome.storage.local.set({ [DIAG_LOGS_KEY]: [] });
+      sendResponse({ ok: true });
+    })();
+    return true;
+  }
+
   if (message.type === "DISABLE_OVERRIDE") {
     (async () => {
       await disarmHook();
+      await appendDiagLog("info", "bg", "DISARM_MANUAL", "User manually disarmed local rules");
       sendResponse({ ok: true });
     })();
     return true;

@@ -174,7 +174,8 @@
       <div class="footer-links">
         <a class="footer-btn" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n="btnOpenAtlasWeb">🌐 Open ITIN Atlas</a>
         <button id="btn-check-update" class="footer-btn" type="button" data-i18n="btnCheckUpdate">🔄 Check Updates</button>
-        <button id="btn-open-privacy" class="footer-btn footer-btn--full" type="button" data-i18n="btnOpenPrivacy">🔒 100% Local · Safety &amp; Notices</button>
+        <button id="btn-open-logs" class="footer-btn" type="button" data-i18n="btnOpenLogs">📋 Diagnostic Logs</button>
+        <button id="btn-open-privacy" class="footer-btn" type="button" data-i18n="btnOpenPrivacy">🔒 Safety &amp; Local</button>
       </div>
       <div class="footer-meta" data-i18n-html="footerMode">Mode: <code>Offline · Zero Telemetry · TTL 5m</code></div>
     </footer>
@@ -241,6 +242,27 @@
           <strong data-i18n="guide6Title"></strong>
           <p data-i18n-html="guide6Body"></p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostic Logs Modal -->
+  <div id="logs-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span data-i18n="logsModalTitle">📋 Diagnostic Logs (100% Local)</span>
+        <button id="btn-close-logs" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="logs-privacy-note" data-i18n="logsPrivacyNote">🔒 100% local &amp; privacy-safe: never sent anywhere. Any 9-digit ITIN/SSN, card number, email, or token is automatically redacted.</div>
+        <div id="logs-env-box" class="logs-env-box">Loading…</div>
+        <div class="logs-actions">
+          <button id="btn-logs-copy" class="btn btn-emerald" type="button" data-i18n="btnLogsCopy">📋 Copy Report</button>
+          <button id="btn-logs-download" class="btn" type="button" data-i18n="btnLogsDownload">⬇ Download .txt</button>
+          <button id="btn-logs-clear" class="btn" type="button" data-i18n="btnLogsClear">🧹 Clear</button>
+        </div>
+        <div id="logs-copy-status" class="logs-copy-status hidden"></div>
+        <pre id="logs-output" class="logs-output"></pre>
       </div>
     </div>
   </div>

@@ -31,4 +31,19 @@
       if (area === "local" && changes[KEY]) publish(changes[KEY].newValue);
     });
   } catch (_) {}
+
+  // Privacy-safe diagnostic bridge from MAIN-world page hooks -> background.js
+  window.addEventListener("__ITIN_DIAG_LOG__", (e) => {
+    try {
+      const d = e && e.detail;
+      if (!d || typeof d !== "object") return;
+      chrome.runtime.sendMessage({
+        type: "APPEND_DIAG_LOG",
+        level: d.level || "info",
+        src: d.src || "hook",
+        event: d.event || "HOOK_EVENT",
+        detail: d.detail || ""
+      }).catch(() => {});
+    } catch (_) {}
+  });
 })();

@@ -72,6 +72,31 @@ const guideModal = document.getElementById("guide-modal");
 const btnOpenGuide = document.getElementById("btn-open-guide");
 const btnCloseGuide = document.getElementById("btn-close-guide");
 
+const logsModal = document.getElementById("logs-modal");
+const btnOpenLogs = document.getElementById("btn-open-logs");
+const btnCloseLogs = document.getElementById("btn-close-logs");
+const logsEnvBox = document.getElementById("logs-env-box");
+const logsOutput = document.getElementById("logs-output");
+const logsCopyStatus = document.getElementById("logs-copy-status");
+const btnLogsCopy = document.getElementById("btn-logs-copy");
+const btnLogsDownload = document.getElementById("btn-logs-download");
+const btnLogsClear = document.getElementById("btn-logs-clear");
+let lastFormattedLogReport = "";
+
+function logPopupEvent(level, event, detail = "") {
+  try {
+    chrome.runtime.sendMessage({ type: "APPEND_DIAG_LOG", level, src: "popup", event, detail: String(detail || "") }).catch(() => {});
+  } catch (_) {}
+}
+
+window.addEventListener("error", (e) => {
+  logPopupEvent("error", "POPUP_JS_ERROR", e && e.message ? e.message : "unknown");
+});
+window.addEventListener("unhandledrejection", (e) => {
+  const r = e && e.reason;
+  logPopupEvent("error", "POPUP_PROMISE_ERR", r && r.message ? r.message : String(r || "rejected"));
+});
+
 const btnCheckUpdate = document.getElementById("btn-check-update");
 const updateStatusInline = document.getElementById("update-status-inline");
 const updateBanner = document.getElementById("update-banner");
@@ -625,6 +650,78 @@ btnOpenGuide?.addEventListener("click", () => { guideModal?.classList.remove("hi
 btnCloseGuide?.addEventListener("click", () => { guideModal?.classList.add("hidden"); });
 guideModal?.addEventListener("click", (e) => { if (e.target === guideModal) guideModal.classList.add("hidden"); });
 
+async function loadAndRenderDiagLogs() {
+  if (logsCopyStatus) logsCopyStatus.classList.add("hidden");
+  const curVer = (chrome?.runtime?.getManifest && chrome.runtime.getManifest().version) || "1.1.0";
+  const ua = navigator.userAgent || "";
+  const browserMatch = ua.match(/(Edg|OPR|Brave|Chrome|Firefox)\/[\d.]+/i);
+  const browserStr = browserMatch ? browserMatch[0] : ua.slice(0, 60);
+  const osStr = /Windows/i.test(ua) ? "Windows" : /Mac OS X/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : /CrOS/i.test(ua) ? "ChromeOS" : "Other";
+  try {
+    const res = await chrome.runtime.sendMessage({ type: "GET_DIAG_LOGS" });
+    const logs = (res && Array.isArray(res.logs)) ? res.logs : [];
+    const m = (res && res.meta) || {};
+    const envLines = [
+      `ITIN Atlas Companion v${m.version || curVer} (${browserStr} · ${osStr})`,
+      `Lang: ${currentLang.toUpperCase()} · Armed: ${m.armed ? `YES (${m.feature}, ${m.ttlSec}s left)` : "NO"} · Scripts: ${m.scriptsCount ?? 0} · DNR Rules: ${m.dnrRulesCount ?? 0}`,
+      `Captured: ${new Date().toISOString()} · Entries: ${logs.length}`
+    ];
+    if (logsEnvBox) logsEnvBox.textContent = envLines.join("\n");
+    const logLines = logs.length
+      ? logs.map((e) => `[${String(e.ts || "").replace("T", " ").slice(0, 19)}] [${String(e.level || "info").toUpperCase()}] [${e.src || "ext"}] ${e.event || ""}${e.detail ? " — " + e.detail : ""}`)
+      : [tr("logsEmptyText")];
+    if (logsOutput) logsOutput.textContent = logLines.join("\n");
+    lastFormattedLogReport = [
+      "=== ITIN Atlas Companion Diagnostic Report (Privacy-Safe / 100% Local) ===",
+      ...envLines,
+      "--- Events (most recent last) ---",
+      ...logLines
+    ].join("\n");
+  } catch (err) {
+    if (logsOutput) logsOutput.textContent = `Error reading logs: ${err && err.message ? err.message : err}`;
+  }
+}
+
+btnOpenLogs?.addEventListener("click", () => {
+  logsModal?.classList.remove("hidden");
+  loadAndRenderDiagLogs();
+});
+btnCloseLogs?.addEventListener("click", () => logsModal?.classList.add("hidden"));
+logsModal?.addEventListener("click", (e) => { if (e.target === logsModal) logsModal.classList.add("hidden"); });
+
+btnLogsCopy?.addEventListener("click", async () => {
+  if (!lastFormattedLogReport) await loadAndRenderDiagLogs();
+  try {
+    await navigator.clipboard.writeText(lastFormattedLogReport);
+    if (logsCopyStatus) {
+      logsCopyStatus.textContent = tr("logsCopiedOk");
+      logsCopyStatus.classList.remove("hidden");
+    }
+  } catch (_) {}
+});
+
+btnLogsDownload?.addEventListener("click", async () => {
+  if (!lastFormattedLogReport) await loadAndRenderDiagLogs();
+  const blob = new Blob([lastFormattedLogReport], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `itin-atlas-companion-logs-${new Date().toISOString().slice(0, 10)}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+btnLogsClear?.addEventListener("click", async () => {
+  await chrome.runtime.sendMessage({ type: "CLEAR_DIAG_LOGS" }).catch(() => {});
+  await loadAndRenderDiagLogs();
+  if (logsCopyStatus) {
+    logsCopyStatus.textContent = tr("logsClearedOk");
+    logsCopyStatus.classList.remove("hidden");
+  }
+});
+
 function compareSemver(a, b) {
   const pa = String(a || "0").split(".").map((n) => parseInt(n, 10) || 0);
   const pb = String(b || "0").split(".").map((n) => parseInt(n, 10) || 0);
@@ -713,8 +810,9 @@ async function checkForExtensionUpdate(manual = false) {
       }
     }
   } catch (err) {
+    const detail = err && err.message ? ` (${err.message})` : "";
+    logPopupEvent("error", "UPDATE_CHECK_FAIL", err && err.message ? err.message : "unknown");
     if (manual) {
-      const detail = err && err.message ? ` (${err.message})` : "";
       showInlineUpdateStatus("err", `${tr("updateCheckError")}${detail}`);
     }
   } finally {

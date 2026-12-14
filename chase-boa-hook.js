@@ -20,6 +20,16 @@
   const isMortgage =
     !isEnroll && (/cfgCode=502002/i.test(query) || /homelending|origination\/gettingStarted/i.test(href));
 
+  function emitDiag(level, event, detail) {
+    try {
+      window.dispatchEvent(new CustomEvent("__ITIN_DIAG_LOG__", {
+        detail: { level, src: isBofa ? "bofa-hook" : "chase-hook", event, detail }
+      }));
+    } catch (_) {}
+  }
+
+  emitDiag("info", "HOOK_ACTIVE", `host=${host} mode=${isBofa ? "bofa" : isEnroll ? "chase-enroll" : isCard ? "chase-card" : "chase-open"}`);
+
   function installRequestRewrite(urlPart, transformBody, onRewrite) {
     const matches = (input) => String(input || "").includes(urlPart);
     const applyTransform = (raw, url) => {
@@ -150,7 +160,8 @@
   function installChase() {
     installRequestRewrite(
       "/svc/wr/oao/public/application/capture/ccb/originations/capture-inquiry/app-capture-api/v2/applications",
-      (body) => body.replaceAll("SSN", "ITIN")
+      (body) => body.replaceAll("SSN", "ITIN"),
+      () => emitDiag("info", "CHASE_REWRITE_OK", "Rewrote SSN -> ITIN on applications request")
     );
     const origParseInt = window.parseInt;
     window.parseInt = function (value, radix) {
@@ -199,6 +210,7 @@
       (body, url) => modifyEnrollRequestBody({ url, body }),
       () => {
         window.__ITIN_ENROLL_INTERCEPTED__ = true;
+        emitDiag("info", "CHASE_ENROLL_OK", "Rewrote ssn -> tin on enrollment/form/list");
         if (typeof badgeStatusUpdater === "function") {
           badgeStatusUpdater("intercepted", BADGE_TEXTS[currentLang].enrollIntercepted);
         }
@@ -219,6 +231,7 @@
       return id === SELECTOR_ID;
     }
 
+    let bofaBypassLogged = false;
     function wrapValidator(original) {
       if (wrappers.has(original)) return wrappers.get(original);
       function wrapped(event) {
@@ -227,6 +240,10 @@
         const digits = raw.replace(/\D/g, "");
         if (!(digits.length === 9 && digits.startsWith("9"))) {
           return original.call(this, event);
+        }
+        if (!bofaBypassLogged) {
+          bofaBypassLogged = true;
+          emitDiag("info", "BOFA_9XX_BYPASSED", "Bypassed 9XX frontend validation on ssnNumber input");
         }
         const fake = String(raw).replace(/\d/, "8");
         const targetProxy = new Proxy(event.target || input, {
