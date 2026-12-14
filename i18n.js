@@ -135,7 +135,7 @@ export const TRANSLATIONS = {
     c1SaveFailedPrefix: "Error al guardar: ",
 
     btnOpenAtlasWeb: "🌐 Abrir ITIN Atlas",
-    btnOpenPrivacy: "🔒 Avisos y Seguridad 100% Local",
+    btnOpenPrivacy: "🔒 100% Local · Avisos y Seguridad",
     footerMode: "Modo: <code>Offline · Sin Telemetría · TTL 5m</code>",
 
     chaseModalTitleSelect: "Elegir flujo de Chase",
@@ -196,7 +196,9 @@ export const TRANSLATIONS = {
 
     quickHowNote: "💡 <strong>Importante:</strong> la página del banco <u>no cambia visualmente</u> y el campo seguirá diciendo <strong>SSN</strong>. Escribe tu <strong>ITIN de 9 dígitos</strong> ahí y verifica el aviso verde arriba a la derecha (5 min).",
     btnOpenGuide: "📖 Ver guía detallada de cada botón →",
-    btnCheckUpdate: "🔄 Actualizaciones",
+    btnCheckUpdate: "🔄 Buscar actualización",
+    btnCheckUpdateLoading: "⏳ Revisando…",
+    updateCheckingText: "⏳ Consultando última versión en itin-atlas.pages.dev…",
     btnDownloadUpdate: "⬇ Descargar última (.zip)",
     updateAvailableTitle: "⬆️ Nueva versión disponible: v",
     updateHowTo: "Descomprime reemplazando tu carpeta actual y pulsa ↻ Recargar en chrome://extensions.",
@@ -347,7 +349,7 @@ export const TRANSLATIONS = {
     c1SaveFailedPrefix: "Save failed: ",
 
     btnOpenAtlasWeb: "🌐 Open ITIN Atlas",
-    btnOpenPrivacy: "🔒 Safety & 100% Local Disclosures",
+    btnOpenPrivacy: "🔒 100% Local · Safety & Notices",
     footerMode: "Mode: <code>Offline · Zero Telemetry · 5m TTL</code>",
 
     chaseModalTitleSelect: "Choose Chase Flow",
@@ -409,6 +411,8 @@ export const TRANSLATIONS = {
     quickHowNote: "💡 <strong>Important:</strong> the bank's page <u>won't look different</u> and the box will still say <strong>SSN</strong>. Type your <strong>9-digit ITIN</strong> into the SSN field and check for the green top-right badge (active 5 min).",
     btnOpenGuide: "📖 Read step-by-step guide for every button →",
     btnCheckUpdate: "🔄 Check Updates",
+    btnCheckUpdateLoading: "⏳ Checking…",
+    updateCheckingText: "⏳ Checking latest release on itin-atlas.pages.dev…",
     btnDownloadUpdate: "⬇ Download Latest (.zip)",
     updateAvailableTitle: "⬆️ New version available: v",
     updateHowTo: "Unzip replacing your existing folder and click ↻ Reload in chrome://extensions.",
@@ -432,10 +436,10 @@ export const TRANSLATIONS = {
 };
 
 export function normalizeLang(lang) {
-  return lang === "en" ? "en" : "es";
+  return lang === "es" ? "es" : "en";
 }
 
 export function t(lang, key) {
-  const dict = TRANSLATIONS[normalizeLang(lang)] || TRANSLATIONS.es;
-  return dict[key] !== undefined ? dict[key] : TRANSLATIONS.es[key] || "";
+  const dict = TRANSLATIONS[normalizeLang(lang)] || TRANSLATIONS.en;
+  return dict[key] !== undefined ? dict[key] : TRANSLATIONS.en[key] || "";
 }

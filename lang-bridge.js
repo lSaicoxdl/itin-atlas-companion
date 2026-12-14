@@ -8,7 +8,7 @@
   const EVENT = "__ITIN_LANG_EVENT__";
 
   function publish(lang) {
-    const normalized = lang === "en" ? "en" : "es";
+    const normalized = lang === "es" ? "es" : "en";
     try {
       if (document.documentElement) {
         document.documentElement.dataset.itinLang = normalized;
@@ -21,7 +21,7 @@
     try {
       chrome.storage.local.get([KEY], (res) => publish(res && res[KEY]));
     } catch (_) {
-      publish("es");
+      publish("en");
     }
   }
 

@@ -231,9 +231,9 @@
   }
 
   let c1Lang =
-    document.documentElement && document.documentElement.dataset && document.documentElement.dataset.itinLang === "en"
-      ? "en"
-      : "es";
+    document.documentElement && document.documentElement.dataset && document.documentElement.dataset.itinLang === "es"
+      ? "es"
+      : "en";
   let c1BadgeLangUpdater = null;
 
   const C1_BADGE_TEXT = {
@@ -248,7 +248,7 @@
   };
 
   window.addEventListener("__ITIN_LANG_EVENT__", (e) => {
-    const next = e && e.detail === "en" ? "en" : "es";
+    const next = e && e.detail === "es" ? "es" : "en";
     if (next !== c1Lang) {
       c1Lang = next;
       if (typeof c1BadgeLangUpdater === "function") c1BadgeLangUpdater();

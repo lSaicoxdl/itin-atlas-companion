@@ -50,9 +50,9 @@
   }
 
   let creditLang =
-    document.documentElement && document.documentElement.dataset && document.documentElement.dataset.itinLang === "en"
-      ? "en"
-      : "es";
+    document.documentElement && document.documentElement.dataset && document.documentElement.dataset.itinLang === "es"
+      ? "es"
+      : "en";
   let creditBadgeUpdater = null;
 
   const CREDIT_BADGE_TEXT = {
@@ -67,7 +67,7 @@
   };
 
   window.addEventListener("__ITIN_LANG_EVENT__", (e) => {
-    const next = e && e.detail === "en" ? "en" : "es";
+    const next = e && e.detail === "es" ? "es" : "en";
     if (next !== creditLang) {
       creditLang = next;
       if (typeof creditBadgeUpdater === "function") creditBadgeUpdater();

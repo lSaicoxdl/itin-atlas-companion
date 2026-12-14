@@ -97,9 +97,9 @@
 
   let badgeStatusUpdater = null;
   let currentLang =
-    document.documentElement && document.documentElement.dataset && document.documentElement.dataset.itinLang === "en"
-      ? "en"
-      : "es";
+    document.documentElement && document.documentElement.dataset && document.documentElement.dataset.itinLang === "es"
+      ? "es"
+      : "en";
   let badgeLangUpdater = null;
 
   const BADGE_TEXTS = {
@@ -140,7 +140,7 @@
   };
 
   window.addEventListener("__ITIN_LANG_EVENT__", (e) => {
-    const next = e && e.detail === "en" ? "en" : "es";
+    const next = e && e.detail === "es" ? "es" : "en";
     if (next !== currentLang) {
       currentLang = next;
       if (typeof badgeLangUpdater === "function") badgeLangUpdater();

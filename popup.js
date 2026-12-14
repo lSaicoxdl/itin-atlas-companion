@@ -73,6 +73,7 @@ const btnOpenGuide = document.getElementById("btn-open-guide");
 const btnCloseGuide = document.getElementById("btn-close-guide");
 
 const btnCheckUpdate = document.getElementById("btn-check-update");
+const updateStatusInline = document.getElementById("update-status-inline");
 const updateBanner = document.getElementById("update-banner");
 const updateBannerTitle = document.getElementById("update-banner-title");
 const updateBannerNotes = document.getElementById("update-banner-notes");
@@ -82,7 +83,7 @@ const UPDATE_MANIFEST_URL = "https://itin-atlas.pages.dev/downloads/companion-la
 const UPDATE_CACHE_KEY = "atlasUpdateCheckCache";
 let cachedUpdateInfo = null;
 
-let currentLang = "es";
+let currentLang = "en";
 let currentTheme = "light";
 let currentAlliantApplicationId = "";
 let lastAlliantRawApp = null;
@@ -653,6 +654,27 @@ function renderUpdateBanner(info) {
   }
 }
 
+function showInlineUpdateStatus(kind, text, downloadUrl = "") {
+  if (!updateStatusInline) return;
+  updateStatusInline.className = `update-status-inline is-${kind}`;
+  updateStatusInline.textContent = "";
+  const span = document.createElement("span");
+  span.textContent = text;
+  updateStatusInline.appendChild(span);
+  if (downloadUrl && String(downloadUrl).startsWith("https://")) {
+    const a = document.createElement("a");
+    a.className = "update-dl-btn";
+    a.href = downloadUrl;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = tr("btnDownloadUpdate");
+    updateStatusInline.appendChild(a);
+  }
+  try {
+    updateStatusInline.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch (_) {}
+}
+
 async function checkForExtensionUpdate(manual = false) {
   const curVer = (chrome?.runtime?.getManifest && chrome.runtime.getManifest().version) || "1.1.0";
   if (!manual) {
@@ -666,7 +688,13 @@ async function checkForExtensionUpdate(manual = false) {
       }
     } catch (_) {}
   }
-  if (manual && btnCheckUpdate) btnCheckUpdate.disabled = true;
+  if (manual) {
+    if (btnCheckUpdate) {
+      btnCheckUpdate.disabled = true;
+      btnCheckUpdate.textContent = tr("btnCheckUpdateLoading");
+    }
+    showInlineUpdateStatus("checking", tr("updateCheckingText"));
+  }
   try {
     const res = await fetch(`${UPDATE_MANIFEST_URL}?v=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -677,15 +705,23 @@ async function checkForExtensionUpdate(manual = false) {
     renderUpdateBanner(info);
     if (manual) {
       if (compareSemver(info.version, curVer) > 0) {
+        const dl = info.download_url || "https://itin-atlas.pages.dev/downloads/itin-atlas-companion-latest.zip";
+        showInlineUpdateStatus("ok", `${tr("updateAvailableTitle")}${info.version}`, dl);
         showMessage(`${tr("updateAvailableTitle")}${info.version}`, "success");
       } else {
-        showMessage(`${tr("updateUpToDate")}${curVer})`, "success");
+        showInlineUpdateStatus("ok", `${tr("updateUpToDate")}${curVer})`);
       }
     }
-  } catch (_) {
-    if (manual) showMessage(tr("updateCheckError"), "error");
+  } catch (err) {
+    if (manual) {
+      const detail = err && err.message ? ` (${err.message})` : "";
+      showInlineUpdateStatus("err", `${tr("updateCheckError")}${detail}`);
+    }
   } finally {
-    if (manual && btnCheckUpdate) btnCheckUpdate.disabled = false;
+    if (manual && btnCheckUpdate) {
+      btnCheckUpdate.disabled = false;
+      btnCheckUpdate.textContent = tr("btnCheckUpdate");
+    }
   }
 }
 
@@ -697,7 +733,7 @@ async function bootstrap() {
   }
   const stored = await chrome.storage.local.get([LANG_STORAGE_KEY, THEME_STORAGE_KEY]).catch(() => ({}));
   applyTheme(stored[THEME_STORAGE_KEY] || "light");
-  applyLanguage(stored[LANG_STORAGE_KEY] || "es");
+  applyLanguage(stored[LANG_STORAGE_KEY] || "en");
   await refreshArmStatus();
   checkForExtensionUpdate(false);
 }

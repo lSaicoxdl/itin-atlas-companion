@@ -274,14 +274,14 @@ const MESSAGES = {
 };
 
 function normLang(lang) {
-  return lang === "en" ? "en" : "es";
+  return lang === "es" ? "es" : "en";
 }
 
 function getTagInfo(tag, lang) {
   const l = normLang(lang);
   const def = TAG_DEFINITIONS[tag];
   if (def) {
-    const localized = def[l] || def.es;
+    const localized = def[l] || def.en;
     return {
       label: localized.label,
       desc: localized.desc,

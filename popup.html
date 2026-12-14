@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,10 +17,10 @@
         </div>
       </div>
       <div class="header-actions">
-        <a class="icon-pill" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n-title="openWebTitle" title="Abrir sitio web ITIN Atlas">↗</a>
-        <button id="btn-theme-toggle" class="icon-pill" type="button" data-i18n-title="themeToggleTitle" title="Tema">🌙</button>
-        <button id="btn-lang-toggle" class="icon-pill" type="button" data-i18n-title="langToggleTitle" title="ES / EN">
-          <span class="lang-opt active" data-lang="es">ES</span>/<span class="lang-opt" data-lang="en">EN</span>
+        <a class="icon-pill" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n-title="openWebTitle" title="Open ITIN Atlas website">↗</a>
+        <button id="btn-theme-toggle" class="icon-pill" type="button" data-i18n-title="themeToggleTitle" title="Theme">🌙</button>
+        <button id="btn-lang-toggle" class="icon-pill" type="button" data-i18n-title="langToggleTitle" title="EN / ES">
+          <span class="lang-opt active" data-lang="en">EN</span>/<span class="lang-opt" data-lang="es">ES</span>
         </button>
         <span id="status-badge" class="badge badge-auth" data-i18n="statusBadge">100% Offline</span>
       </div>
@@ -28,8 +28,8 @@
 
     <div id="launch-view" class="card center-box hidden">
       <div class="spinner"></div>
-      <h3 id="launch-title" class="launch-title" data-i18n="launchTitleDefault">Armando reglas locales…</h3>
-      <p id="launch-desc" class="launch-desc" data-i18n-html="launchDescDefault">Preparando componentes locales…</p>
+      <h3 id="launch-title" class="launch-title" data-i18n="launchTitleDefault">Arming local rules…</h3>
+      <p id="launch-desc" class="launch-desc" data-i18n-html="launchDescDefault">Preparing local components…</p>
       <div class="launch-progress-track">
         <div id="launch-progress-bar" class="launch-progress-bar"></div>
       </div>
@@ -38,35 +38,35 @@
     <div id="message-bar" class="message-bar hidden"></div>
     <div id="update-banner" class="update-banner hidden">
       <div class="update-banner__head">
-        <strong id="update-banner-title">⬆️ Nueva versión disponible</strong>
-        <a id="update-banner-link" class="update-dl-btn" href="https://itin-atlas.pages.dev/downloads/itin-atlas-companion-latest.zip" target="_blank" rel="noopener noreferrer" data-i18n="btnDownloadUpdate">⬇ Descargar (.zip)</a>
+        <strong id="update-banner-title">⬆️ New version available</strong>
+        <a id="update-banner-link" class="update-dl-btn" href="https://itin-atlas.pages.dev/downloads/itin-atlas-companion-latest.zip" target="_blank" rel="noopener noreferrer" data-i18n="btnDownloadUpdate">⬇ Download Latest (.zip)</a>
       </div>
       <div id="update-banner-notes" class="update-banner__notes"></div>
-      <div class="update-banner__how" data-i18n="updateHowTo">Reemplaza los archivos en tu carpeta y pulsa ↻ Recargar en chrome://extensions.</div>
+      <div class="update-banner__how" data-i18n="updateHowTo">Unzip replacing your existing folder and click ↻ Reload in chrome://extensions.</div>
     </div>
 
     <div id="main-view" style="display:flex;flex-direction:column;gap:10px;">
       <div class="local-banner">
-        <div class="local-banner-title" data-i18n="localBannerTitle">🛡️ Transparencia y Seguridad 100% Local</div>
-        <div class="local-banner-desc" data-i18n="localBannerDesc">Sin servidores remotos, telemetría ni licencias.</div>
+        <div class="local-banner-title" data-i18n="localBannerTitle">🛡️ 100% Local Transparency &amp; Security</div>
+        <div class="local-banner-desc" data-i18n="localBannerDesc">Zero remote servers, telemetry, or licenses.</div>
       </div>
 
       <div class="how-note-box">
-        <div data-i18n-html="quickHowNote">💡 <strong>Importante:</strong> la página del banco <u>no cambia visualmente</u> y el campo seguirá diciendo <strong>SSN</strong>. Escribe tu <strong>ITIN de 9 dígitos</strong> ahí y verifica el aviso verde arriba a la derecha (5 min).</div>
-        <button id="btn-open-guide" class="btn-guide-link" type="button" data-i18n="btnOpenGuide">📖 Ver guía detallada de cada botón →</button>
+        <div data-i18n-html="quickHowNote">💡 <strong>Important:</strong> the bank's page <u>won't look different</u> and the box will still say <strong>SSN</strong>. Type your <strong>9-digit ITIN</strong> into the SSN field and check for the green top-right badge (active 5 min).</div>
+        <button id="btn-open-guide" class="btn-guide-link" type="button" data-i18n="btnOpenGuide">📖 Read step-by-step guide for every button →</button>
       </div>
 
       <div id="arm-strip" class="arm-strip">
-        <span id="arm-status-text" data-i18n="armStatusIdle">Estado: En reposo (0 reglas activas)</span>
-        <button id="btn-disarm-rules" class="btn-disarm hidden" type="button" data-i18n="btnDisarmRules">Desactivar reglas</button>
+        <span id="arm-status-text" data-i18n="armStatusIdle">Status: Idle (0 active rules)</span>
+        <button id="btn-disarm-rules" class="btn-disarm hidden" type="button" data-i18n="btnDisarmRules">Disarm rules</button>
       </div>
 
       <div class="action-buttons-group">
-        <button id="btn-start-register" class="btn btn-emerald btn-large" type="button" data-i18n="btnChaseRegister">🚀 Banca en línea Chase (ITIN)</button>
-        <button id="btn-start-pre" class="btn btn-primary-ink btn-large" type="button" data-i18n="btnChasePre">💳 Preaprobación Chase (ITIN · Soft Pull)</button>
-        <button id="btn-start-bofa" class="btn btn-large" type="button" data-i18n="btnBofaPre">🏦 Preaprobación Bank of America (6 tarjetas)</button>
-        <button id="btn-start-credit" class="btn btn-large" type="button" data-i18n="btnCreditSignup">📊 Registro en Credit.com con ITIN</button>
-        <button id="btn-start-c1" class="btn btn-large" type="button" data-i18n="btnC1Address">📮 Dirección forzada Capital One</button>
+        <button id="btn-start-register" class="btn btn-emerald btn-large" type="button" data-i18n="btnChaseRegister">🚀 Chase Online Banking (ITIN)</button>
+        <button id="btn-start-pre" class="btn btn-primary-ink btn-large" type="button" data-i18n="btnChasePre">💳 Chase Pre-Approval (ITIN · Soft Pull)</button>
+        <button id="btn-start-bofa" class="btn btn-large" type="button" data-i18n="btnBofaPre">🏦 Bank of America Pre-Qual (6 cards)</button>
+        <button id="btn-start-credit" class="btn btn-large" type="button" data-i18n="btnCreditSignup">📊 Credit.com ITIN Sign-Up</button>
+        <button id="btn-start-c1" class="btn btn-large" type="button" data-i18n="btnC1Address">📮 Capital One Forced Address</button>
         <button id="btn-start-alliant" class="btn btn-large" type="button" data-i18n="btnAlliant">🛡️ Analizador y cancelación Alliant CU</button>
       </div>
       <p class="action-hint" data-i18n="actionHint">Todas las acciones abren directamente el portal oficial del banco</p>
@@ -170,12 +170,13 @@
     </div>
 
     <footer class="footer">
+      <div id="update-status-inline" class="update-status-inline hidden" role="status"></div>
       <div class="footer-links">
-        <a class="footer-btn" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n="btnOpenAtlasWeb">🌐 ITIN Atlas</a>
-        <button id="btn-check-update" class="footer-btn" type="button" data-i18n="btnCheckUpdate">🔄 Actualizaciones</button>
-        <button id="btn-open-privacy" class="footer-btn" type="button" data-i18n="btnOpenPrivacy">🔒 Seguridad</button>
+        <a class="footer-btn" href="https://itin-atlas.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n="btnOpenAtlasWeb">🌐 Open ITIN Atlas</a>
+        <button id="btn-check-update" class="footer-btn" type="button" data-i18n="btnCheckUpdate">🔄 Check Updates</button>
+        <button id="btn-open-privacy" class="footer-btn footer-btn--full" type="button" data-i18n="btnOpenPrivacy">🔒 100% Local · Safety &amp; Notices</button>
       </div>
-      <div class="footer-meta" data-i18n-html="footerMode">Modo: <code>Offline · Sin Telemetría</code></div>
+      <div class="footer-meta" data-i18n-html="footerMode">Mode: <code>Offline · Zero Telemetry · TTL 5m</code></div>
     </footer>
   </div>
 

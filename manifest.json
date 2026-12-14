@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ITIN Atlas Companion",
   "version": "1.1.0",
-  "description": "Extensión local y open-source para ITIN Atlas: automatización local de formularios ITIN en Chase, Bank of America, Capital One, Credit.com, análisis local de Alliant CU y verificador opcional de actualizaciones.",
+  "description": "100% local, open-source ITIN Atlas Companion: local ITIN form helpers for Chase, Bank of America, Capital One, Credit.com, local Alliant CU analyzer, and built-in update checker.",
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",

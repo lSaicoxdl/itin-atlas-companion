@@ -335,9 +335,9 @@ const KEEP_LOCAL_KEYS = new Set([
 async function getStoredLang() {
   try {
     const stored = await chrome.storage.local.get(["itinLang"]);
-    return stored && stored.itinLang === "en" ? "en" : "es";
+    return stored && stored.itinLang === "es" ? "es" : "en";
   } catch (_) {
-    return "es";
+    return "en";
   }
 }
 
